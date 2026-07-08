@@ -1,0 +1,43 @@
+# Daily schedule that triggers a batch endpoint job against the synthetic
+# data drop location.
+#
+# CAVEAT: unlike batch_endpoint.yml/batch_deployment.yml (which I've
+# actually created and verified against this workspace), this file is a
+# best-effort reference following Azure ML v2's documented pattern for
+# scheduling recurring jobs - `az ml schedule` attaches a cron trigger to a
+# job definition, and "invoke a batch endpoint on a timer" isn't a single
+# first-class YAML shape; it's commonly done by wrapping the invocation in
+# a pipeline job. Treat this as a starting point to validate against the
+# current `az ml schedule create --help` / docs before relying on it, not
+# as something already proven to run in this workspace.
+#
+# Create with:
+#   az ml schedule create --file azure/schedule.yml \
+#     --resource-group rg-seat-price-adjuster --workspace-name ml-seat-price-adjuster
+$schema: https://azuremlschemas.azureedge.net/latest/schedule.schema.json
+name: seat-price-daily-batch-schedule
+display_name: Daily seat price batch scoring
+description: >
+  Invokes seat-price-batch-endpoint once a day against the newest
+  synthetic predictions_input batch dropped in the workspace's default
+  datastore under synthetic-drop/.
+trigger:
+  type: cron
+  expression: "0 6 * * *"
+  time_zone: UTC
+create_job:
+  type: pipeline
+  jobs:
+    invoke_batch_endpoint:
+      type: command
+      component:
+        name: invoke_seat_price_batch_endpoint
+        version: 1
+        command: >
+          az ml batch-endpoint invoke
+          --name seat-price-batch-endpoint
+          --deployment-name seat-price-batch-deployment
+          --input azureml://datastores/workspaceblobstore/paths/synthetic-drop/
+          --resource-group rg-seat-price-adjuster
+          --workspace-name ml-seat-price-adjuster
+        environment: azureml:AzureML-sklearn-1.0-ubuntu20.04-py38-cpu@latest

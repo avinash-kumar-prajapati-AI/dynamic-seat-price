@@ -1,0 +1,37 @@
+# Batch deployment behind seat-price-batch-endpoint, running src/score.py
+# against the registered seat-price-predictor model.
+#
+# `model: azureml:seat-price-predictor@latest` resolves to the newest
+# registered version at the moment this file is applied (create/update) -
+# it is NOT a live pointer that follows new registrations automatically.
+# A newly trained/registered model version only reaches this deployment
+# when someone re-runs `az ml batch-deployment update` (or recreates the
+# deployment) - this is the manual promotion gate described in the
+# implementation plan's retrain-trigger step.
+#
+# Create/update with:
+#   az ml batch-deployment create --file azure/batch_deployment.yml \
+#     --endpoint-name seat-price-batch-endpoint --set-default \
+#     --resource-group rg-seat-price-adjuster --workspace-name ml-seat-price-adjuster
+$schema: https://azuremlschemas.azureedge.net/latest/batchDeployment.schema.json
+name: seat-price-batch-deployment
+endpoint_name: seat-price-batch-endpoint
+model: azureml:seat-price-predictor@latest
+code_configuration:
+  code: ../src
+  scoring_script: score.py
+environment:
+  conda_file: environment.yml
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu20.04
+compute: azureml:cpu-cluster
+resources:
+  instance_count: 1
+mini_batch_size: 1
+max_concurrency_per_instance: 2
+output_action: append_row
+output_file_name: predictions.csv
+retry_settings:
+  max_retries: 3
+  timeout: 300
+error_threshold: -1
+logging_level: info

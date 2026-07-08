@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+mlruns/
+data/processed/
+data/synthetic/
+*.egg-info/
+.pytest_cache/
+
+implementationPlan.md
+notebooks/
+
+.vscode/
+.claude/

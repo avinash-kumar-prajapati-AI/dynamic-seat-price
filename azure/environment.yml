@@ -1,0 +1,19 @@
+# Conda environment for the seat-price batch scoring deployment.
+#
+# azureml-core and azureml-dataset-runtime are required by Azure ML's batch
+# endpoint driver itself (not by score.py) when using a custom
+# code_configuration deployment rather than Azure's auto-generated
+# MLflow-model deployment. mlflow/lightgbm/pandas are what score.py needs to
+# load the registered model and score input rows.
+name: seat-price-scoring-env
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - mlflow==2.19.0
+      - lightgbm
+      - pandas
+      - azureml-core
+      - azureml-dataset-runtime[fuse,pandas]

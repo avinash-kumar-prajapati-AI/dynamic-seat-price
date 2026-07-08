@@ -1,0 +1,8 @@
+# Batch endpoint for daily seat price scoring (Seat Price Adjuster project).
+# Create/update with:
+#   az ml batch-endpoint create --file azure/batch_endpoint.yml \
+#     --resource-group rg-seat-price-adjuster --workspace-name ml-seat-price-adjuster
+$schema: https://azuremlschemas.azureedge.net/latest/batchEndpoint.schema.json
+name: seat-price-batch-endpoint
+description: Batch endpoint for daily seat price scoring.
+auth_mode: aad_token
