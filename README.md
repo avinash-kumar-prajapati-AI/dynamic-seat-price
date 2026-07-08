@@ -85,7 +85,6 @@ dynamic_price/
 │   └── test_input_robustness.py   Step 8: documented model behavior on bad input
 ├── mlruns/                   local MLflow artifacts cache (not in git)
 ├── .env                      TENANT_ID / SUBSCRIPTION_ID (not in git)
-└── ImplementationPlan.md     the original project spec this repo implements
 ```
 
 ---
